@@ -2,14 +2,17 @@
 import {useState,useRef,useEffect,useCallback} from "react";
 import {isStoryPage, pages} from "./book";
 import {Icon} from "./icons";
+import {Flipbook} from "./flipbook";
+import {BookDownload} from "./book-download";
 import {Recorder} from "./recorder";
 import {AuthorAccess} from "./author-access";
 
 type Tracks = Record<number,string>;
-type Mode = "cover"|"read"|"studio"|"listen";
+type Mode = "cover"|"read"|"studio"|"listen"|"flipbook";
 type View = {mode:Mode,page:number};
 function fromHash():View {
-  const match=location.hash.match(/^#(read|studio|listen)\/([0-9]+)$/);
+  if(location.hash==="#flipbook") return {mode:"flipbook",page:1};
+  const match=location.hash.match(/^#(read|studio|listen|flipbook)\/([0-9]+)$/);
   return match && isStoryPage(match[2]) ? {mode:match[1] as Mode,page:Number(match[2])}:{mode:"cover",page:2};
 }
 function Brand(){return <><span className="mark"><Icon name="book" size={23}/></span><span className="brand-text">Storybook <i>Reciter</i></span></>;}
@@ -39,11 +42,12 @@ export default function Home(){
         history.replaceState(null,"",currentHash.current||location.pathname);
         setAlert("Finish your recording, then save or discard your take before turning the page.");return;
       }
+      const withinFlipbook=currentHash.current.startsWith("#flipbook") && location.hash.startsWith("#flipbook");
       currentHash.current=location.hash;
       const route=fromHash();setView(route);setAlert("");
       const anchor=location.hash==="#pages";
       if(anchor)requestAnimationFrame(()=>document.getElementById("pages")?.scrollIntoView());
-      else if(!initial){window.scrollTo(0,0);requestAnimationFrame(()=>titleRef.current?.focus({preventScroll:true}));}
+      else if(!initial && !withinFlipbook){window.scrollTo(0,0);requestAnimationFrame(()=>titleRef.current?.focus({preventScroll:true}));}
       initial=false;
     }
     apply();refresh();
@@ -65,6 +69,7 @@ export default function Home(){
   function stopNavigation(e:React.MouseEvent<HTMLElement>){
     if(lockedRef.current && (e.target as HTMLElement).closest("a[href^='#']")){e.preventDefault();setAlert("Finish your recording, then save or discard your take before turning the page.");}
   }
+  if(mode==="flipbook") return <Flipbook page={page} tracks={tracks}/>;
   return <div className="site" onClickCapture={stopNavigation}>
     <a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById("main")?.focus();}}>Skip to story</a>
     <header className="mast"><div className="shell mast-inner">
@@ -84,6 +89,7 @@ export default function Home(){
           </div>
           <p>A soccer ball rolls into the woods. Alex follows it, and a game with friends turns into a forest adventure.</p>
           <div className="hero-actions"><a className="button gold" href="#read/2"><Icon name="book"/>Open storybook</a>
+            <a className="button flipbook-option" href="#flipbook"><Icon name="layers"/>Open as a flipbook</a>
             {allRecorded?<a className="hero-secondary" href="#listen/2"><Icon name="headphones" size={18}/>Listen to story</a>:<a className="hero-secondary" href={"#studio/"+firstMissing}><Icon name="mic" size={18}/>Record narration</a>}</div>
         </div>
       </section>
@@ -97,6 +103,7 @@ export default function Home(){
       </section>
     </>:<>
       <div className="reader-tools"><a className="return-link" href="#cover"><Icon name="book" size={17}/>Book cover</a>
+        {!studio && <a className="return-link flipbook-switch" href={"#flipbook/"+page}><Icon name="layers" size={17}/>Flipbook view</a>}
         <button className="text-size" aria-pressed={large} onClick={toggleText}><span aria-hidden="true">Aa</span>{large?"Standard text":"Larger text"}</button></div>
       <section className="spread" aria-labelledby="scene-title">
         <div className="spread-art"><img src={"/art/"+scene.art+".webp"} alt={scene.alt}/>
@@ -110,13 +117,7 @@ export default function Home(){
           {studio && (editable===false && codeAccess ? <AuthorAccess refresh={refresh}/> : editable===false?<p className="feedback">Sign in with the author’s account to record this book.</p>:<Recorder key={page} page={page} revision={tracks[page]} saved={rev=>setTracks(prev=>({...prev,[page]:rev}))} lock={setLock} refresh={refresh}/>)}
           {loadError&&<div className="feedback">Saved narration could not be loaded. <button className="text-button" onClick={refresh}>Try again</button></div>}
           {alert&&<p className="feedback" role="status">{alert}</p>}
-          {!nextPage && <div className="book-download">
-            <a className="button green" href="/downloads/the-dangerous-forest-a4.pdf"
-              download="The-Dangerous-Forest-Salwa-Salla-A4.pdf" aria-describedby="download-details">
-              <Icon name="download" size={18}/>Download storybook PDF
-            </a>
-            <span id="download-details">A4 portrait · {pages.length + 1} pages</span>
-          </div>}
+          {!nextPage && <BookDownload/>}
         </article>
       </section>
       <div className="turns">
