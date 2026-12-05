@@ -110,6 +110,13 @@ export default function Home(){
           {studio && (editable===false && codeAccess ? <AuthorAccess refresh={refresh}/> : editable===false?<p className="feedback">Sign in with the author’s account to record this book.</p>:<Recorder key={page} page={page} revision={tracks[page]} saved={rev=>setTracks(prev=>({...prev,[page]:rev}))} lock={setLock} refresh={refresh}/>)}
           {loadError&&<div className="feedback">Saved narration could not be loaded. <button className="text-button" onClick={refresh}>Try again</button></div>}
           {alert&&<p className="feedback" role="status">{alert}</p>}
+          {!nextPage && <div className="book-download">
+            <a className="button green" href="/downloads/the-dangerous-forest-a4.pdf"
+              download="The-Dangerous-Forest-Salwa-Salla-A4.pdf" aria-describedby="download-details">
+              <Icon name="download" size={18}/>Download storybook PDF
+            </a>
+            <span id="download-details">A4 portrait · {pages.length + 1} pages</span>
+          </div>}
         </article>
       </section>
       <div className="turns">

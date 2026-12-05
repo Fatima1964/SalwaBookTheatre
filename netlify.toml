@@ -5,3 +5,9 @@
 [build.environment]
   NODE_VERSION = "22.22.0"
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+[[headers]]
+  for = "/downloads/the-dangerous-forest-a4.pdf"
+  [headers.values]
+    Content-Type = "application/pdf"
+    Content-Disposition = 'attachment; filename="The-Dangerous-Forest-Salwa-Salla-A4.pdf"'

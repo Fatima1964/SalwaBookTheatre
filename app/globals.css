@@ -41,3 +41,14 @@ button,a,input{font:inherit}a{color:inherit;text-decoration:none}button{cursor:p
 .author-access label {display:block;font-weight:700;margin-bottom:8px}
 .author-access div {display:flex;gap:10px;flex-wrap:wrap}
 .author-access input {min-width:0;max-width:100%;padding:10px 14px;border:1px solid #abbcaf;border-radius:12px;background:white;color:var(--ink)}
+
+.book-download {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-top: 1.45rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--line);
+}
+.book-download span { color: var(--muted); font-size: .875rem; }
