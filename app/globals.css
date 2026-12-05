@@ -67,3 +67,34 @@ button,a,input{font:inherit}a{color:inherit;text-decoration:none}button{cursor:p
   .reader-tools .return-link, .reader-tools .text-size { font-size: .8rem; }
   .reader-tools .text-size { padding-inline: 9px; }
 }
+
+/* Keep the full action in view, including the ball and the boys' feet. */
+.forest-scene {display:block;position:relative;width:100%;aspect-ratio:3/2;overflow:hidden}
+.forest-scene > img,.forest-scene > video,.spread-art .forest-scene > img,.fb-plate .forest-scene > img {
+  position:absolute;inset:0;display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;
+}
+.forest-scene > video,.chapter-preview {opacity:0;pointer-events:none}
+.forest-scene > video[data-visible=true],.chapter-preview[data-visible=true] {opacity:1}
+.forest-scene.cover-art,.forest-scene.fb-cover-art {position:absolute;aspect-ratio:auto}
+.forest-scene.cover-art > *,.forest-scene.fb-cover-art > * {object-fit:cover;object-position:inherit}
+.cover-playback,.spread-playback {position:absolute;z-index:1;top:12px;right:12px}
+.spread-playback {right:auto;left:12px}
+.scene-control,.fb-toolbar .scene-control,.lightbox .scene-control {
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:38px;width:auto;height:auto;
+  padding:7px 12px;border:1px solid #ecdfc5;border-radius:30px;background:#fffaf0f5;
+  box-shadow:0 2px 6px #10251a25;color:#163c32;font:600 .84rem/1.2 system-ui,sans-serif;cursor:pointer;
+}
+.scene-control:hover,.fb-toolbar .scene-control:hover,.lightbox .scene-control:hover {background:#fff;color:#163c32}
+.scene-control:disabled {opacity:.55;cursor:default}
+.scene-control:focus-visible {outline:3px solid #d29731;outline-offset:3px}
+.fb-actions {justify-self:end;display:flex;align-items:center;gap:12px}
+.lightbox .forest-scene {width:min(92vw,132vh,1400px);border-radius:12px}
+.lightbox .lightbox-playback {position:absolute;top:10px;left:10px}
+.lightbox .scene-control {position:static}
+.card-art {position:relative}
+.chapter-preview {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (max-width:620px) {
+  .fb-toolbar .fb-toolbar-title {display:none}
+  .fb-room .fb-toolbar {grid-template-columns:1fr auto}
+  .fb-actions {gap:8px}
+}

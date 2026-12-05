@@ -2,6 +2,7 @@
 import {useState,useRef,useEffect,useCallback} from "react";
 import {isStoryPage, pages} from "./book";
 import {Icon} from "./icons";
+import {ChapterPreview,ForestScene,SceneControl,useForestMotion} from "./forest-scene";
 import {Flipbook} from "./flipbook";
 import {BookDownload} from "./book-download";
 import {Recorder} from "./recorder";
@@ -17,6 +18,9 @@ function fromHash():View {
 }
 function Brand(){return <><span className="mark"><Icon name="book" size={23}/></span><span className="brand-text">Storybook <i>Reciter</i></span></>;}
 export default function Home(){
+  const motion = useForestMotion();
+  const [enlarged,setEnlarged] = useState(false);
+  const [preview,setPreview] = useState<string|null>(null);
   const [view,setView]=useState<View>({mode:"cover",page:2});
   const [tracks,setTracks]=useState<Tracks>({});
   const [editable,setEditable]=useState<boolean|null>(null);
@@ -44,6 +48,7 @@ export default function Home(){
       }
       const withinFlipbook=currentHash.current.startsWith("#flipbook") && location.hash.startsWith("#flipbook");
       currentHash.current=location.hash;
+      illustration.current?.close();setEnlarged(false);setPreview(null);
       const route=fromHash();setView(route);setAlert("");
       const anchor=location.hash==="#pages";
       if(anchor)requestAnimationFrame(()=>document.getElementById("pages")?.scrollIntoView());
@@ -69,7 +74,7 @@ export default function Home(){
   function stopNavigation(e:React.MouseEvent<HTMLElement>){
     if(lockedRef.current && (e.target as HTMLElement).closest("a[href^='#']")){e.preventDefault();setAlert("Finish your recording, then save or discard your take before turning the page.");}
   }
-  if(mode==="flipbook") return <Flipbook page={page} tracks={tracks}/>;
+  if(mode==="flipbook") return <Flipbook page={page} tracks={tracks} motion={motion}/>;
   return <div className="site" onClickCapture={stopNavigation}>
     <a className="skip" href="#main" onClick={e=>{e.preventDefault();document.getElementById("main")?.focus();}}>Skip to story</a>
     <header className="mast"><div className="shell mast-inner">
@@ -79,8 +84,9 @@ export default function Home(){
     <main className="shell" id="main" tabIndex={-1}>
     {mode==="cover"?<>
       <section className="hero" aria-labelledby="book-title">
-        <img className="cover-art" src="/art/cover.webp" alt="A brown bear walks by a forest stream beneath a golden moon." fetchPriority="high"/>
+        <ForestScene key="cover" art="cover" className="cover-art" alt="A brown bear walks by a forest stream beneath a golden moon." motion={motion} priority/>
         <div className="hero-shade"></div>
+        <div className="cover-playback"><SceneControl motion={motion}/></div>
         <div className="hero-copy"><div className="eyebrow hero-kicker"><span className="kicker-rule"></span>Illustrated storybook</div>
           <h1 id="book-title" ref={titleRef} tabIndex={-1}>The Dangerous<br/><em>Forest</em></h1>
           <div className="cover-byline">
@@ -96,8 +102,11 @@ export default function Home(){
       <section id="pages" className="contents" aria-labelledby="contents-title">
         <div className="contents-header"><div><p className="section-kicker"><span></span>Contents</p><h2 id="contents-title">Inside the book</h2></div>
         <span className="count"><Icon name="layers" size={17}/>{pages.length} story pages</span></div>
-        <div className="card-grid">{pages.map(s=><a className="scene-card" href={"#read/"+s.number} key={s.number}>
-          <div className="card-art"><img src={"/art/"+s.art+".webp"} alt={s.alt}/></div>
+        <div className="card-grid">{pages.map(s=><a className="scene-card" href={"#read/"+s.number} key={s.number}
+          onPointerEnter={e=>{if(e.pointerType==="mouse") setPreview(s.art);}} onPointerLeave={()=>setPreview(null)}
+          onFocus={()=>setPreview(s.art)} onBlur={()=>setPreview(null)}>
+          <div className="card-art"><img src={"/art/"+s.art+".webp"} alt={s.alt}/>
+            {motion.enabled && preview===s.art && <ChapterPreview key={s.art} art={s.art}/>}</div>
           <div className="card-copy"><span>Page {s.number}</span><h3>{s.title}</h3></div>
         </a>)}</div>
       </section>
@@ -106,8 +115,10 @@ export default function Home(){
         {!studio && <a className="return-link flipbook-switch" href={"#flipbook/"+page}><Icon name="layers" size={17}/>Flipbook view</a>}
         <button className="text-size" aria-pressed={large} onClick={toggleText}><span aria-hidden="true">Aa</span>{large?"Standard text":"Larger text"}</button></div>
       <section className="spread" aria-labelledby="scene-title">
-        <div className="spread-art"><img src={"/art/"+scene.art+".webp"} alt={scene.alt}/>
-          <button className="enlarge" aria-label="Enlarge illustration" onClick={()=>illustration.current?.showModal()}><Icon name="expand" size={18}/></button></div>
+        <div className="spread-art">{studio || enlarged ? <img src={"/art/"+scene.art+".webp"} alt={scene.alt}/> :
+          <ForestScene key={scene.art} art={scene.art} alt={scene.alt} motion={motion}/>}
+          {!studio && !enlarged && <div className="spread-playback"><SceneControl motion={motion}/></div>}
+          <button className="enlarge" aria-label="Enlarge illustration" onClick={()=>{illustration.current?.showModal();setEnlarged(true);}}><Icon name="expand" size={18}/></button></div>
         <article className="paper">
           <p className="section-kicker"><span></span>{studio?"Author studio":"The Dangerous Forest"}<b>·</b>Page {page}</p>
           <h1 id="scene-title" ref={titleRef} tabIndex={-1}>{scene.title}</h1>
@@ -126,8 +137,11 @@ export default function Home(){
         <a href={nextPage ? pageUrl(nextPage.number) : "#pages"} className="button green">{nextPage ? "Next page" : "Book contents"}<Icon name={nextPage ? "next" : "pages"} size={17}/></a>
       </div>
       {studio&&<p className="progress-note">{pages.filter(p => tracks[p.number]).length} of {pages.length} pages recorded</p>}
-      <dialog ref={illustration} className="lightbox" onClick={e=>{if(e.target===illustration.current)illustration.current.close();}}>
-        <div><img src={"/art/"+scene.art+".webp"} alt={scene.alt}/><button aria-label="Close illustration" onClick={()=>illustration.current?.close()}><Icon name="close"/></button></div></dialog>
+      <dialog ref={illustration} className="lightbox" aria-label="Enlarged illustration" onClose={()=>setEnlarged(false)} onClick={e=>{if(e.target===illustration.current)illustration.current.close();}}>
+        <div>{enlarged && !studio ? <ForestScene key={scene.art} art={scene.art} alt={scene.alt} motion={motion}/> :
+          <img src={"/art/"+scene.art+".webp"} alt={scene.alt}/>}
+          {enlarged && !studio && <div className="lightbox-playback"><SceneControl motion={motion}/></div>}
+          <button aria-label="Close illustration" onClick={()=>illustration.current?.close()}><Icon name="close"/></button></div></dialog>
     </>}
     </main>
     <footer className="shell"><span><Icon name="book" size={16}/>Storybook Reciter</span><span>The Dangerous Forest</span></footer>

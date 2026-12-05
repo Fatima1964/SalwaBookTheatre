@@ -2,6 +2,7 @@
 
 import {useEffect, useRef, useState} from "react";
 import {pages} from "./book";
+import {ForestScene, SceneControl, type ForestMotion} from "./forest-scene";
 import {BookDownload} from "./book-download";
 import {Icon} from "./icons";
 import "./flipbook.css";
@@ -11,9 +12,10 @@ const flipUrl = (page: number) => page === 1 ? "#flipbook" : "#flipbook/" + page
 type Side = "left" | "right" | "single";
 type Turn = {from: number; to: number};
 
-function Cover() {
+function Cover({motion}: {motion?: ForestMotion}) {
   return <div className="fb-hardcover">
-    <img className="fb-cover-art" src="/art/cover.webp" alt="A bear walks beside a forest stream under the golden moon."/>
+    {motion ? <ForestScene art="cover" className="fb-cover-art" alt="A bear walks beside a forest stream under the golden moon." motion={motion}/> :
+      <img className="fb-cover-art" src="/art/cover.webp" alt="A bear walks beside a forest stream under the golden moon."/>}
     <div className="fb-cover-frame" aria-hidden="true"/>
     <h1 className="fb-cover-title">The Dangerous <em>Forest</em></h1>
     <div className="fb-credit">
@@ -23,13 +25,14 @@ function Cover() {
   </div>;
 }
 
-function PageFace({page, side}: {page: number; side: Side}) {
-  if (page === 1) return side === "left" ? null : <Cover/>;
+function PageFace({page, side, motion}: {page: number; side: Side; motion?: ForestMotion}) {
+  if (page === 1) return side === "left" ? null : <Cover motion={motion}/>;
   const scene = pages.find(p => p.number === page)!;
   return <div className={"fb-paper fb-" + side}>
     <div className="fb-running" aria-hidden="true"><span>{side === "left" ? "Salwa Salla" : "The Dangerous Forest"}</span></div>
     {side !== "right" && <div className="fb-plate">
-      <img src={"/art/" + scene.art + ".webp"} alt={scene.alt} draggable={false}/>
+      {motion ? <ForestScene key={scene.art} art={scene.art} alt={scene.alt} motion={motion}/> :
+        <img src={"/art/" + scene.art + ".webp"} alt={scene.alt} draggable={false}/>}
     </div>}
     {side !== "left" && <div className="fb-story">
       <h2>{scene.title}</h2>
@@ -43,7 +46,7 @@ function PageFace({page, side}: {page: number; side: Side}) {
   </div>;
 }
 
-export function Flipbook({page, tracks}: {page: number; tracks: Record<number,string>}) {
+export function Flipbook({page, tracks, motion}: {page: number; tracks: Record<number,string>; motion: ForestMotion}) {
   const root = useRef<HTMLElement>(null);
   const swipe = useRef<{x: number; y: number} | null>(null);
   const cancelClick = useRef(false);
@@ -133,9 +136,10 @@ export function Flipbook({page, tracks}: {page: number; tracks: Record<number,st
     <header className="fb-toolbar">
       <a href={page === 1 ? "#cover" : "#read/" + page}><Icon name="back" size={17}/>Standard view</a>
       <span className="fb-toolbar-title">The Dangerous Forest</span>
+      <div className="fb-actions"><SceneControl motion={motion} disabled={!!turn}/>
       {supportsFull && <button type="button" aria-pressed={full} onClick={toggleFull}>
         <Icon name={full ? "close" : "expand"} size={17}/>{full ? "Exit full screen" : "Full screen"}
-      </button>}
+      </button>}</div>
     </header>
     {fullError && <p role="status" className="fb-status">{fullError}</p>}
     <div ref={desk} className="fb-desk">
@@ -158,9 +162,9 @@ export function Flipbook({page, tracks}: {page: number; tracks: Record<number,st
         }}>
         {turn && !single && <div className="fb-sizing" aria-hidden="true"><PageFace page={Math.max(page, pages[0].number)} side="right"/></div>}
         {!single && <div className={"fb-base fb-base-left" + (left === 1 ? " fb-empty" : "")}
-          aria-hidden={!!turn}><PageFace page={left} side="left"/></div>}
+          aria-hidden={!!turn}><PageFace page={left} side="left" motion={turn ? undefined : motion}/></div>}
         <div className={"fb-base fb-base-right" + (page === 1 && !turn ? " fb-front" : "")} aria-hidden={!!turn}>
-          <PageFace page={single ? page : right} side={single ? "single" : "right"}/>
+          <PageFace page={single ? page : right} side={single ? "single" : "right"} motion={turn ? undefined : motion}/>
         </div>
         {turn && <div key={turn.from + "-" + turn.to} className={"fb-leaf " + (forward ? "fb-forward" : "fb-backward")}
           aria-hidden="true" onAnimationEnd={e => {if (e.target === e.currentTarget) setTurn(null);}}>

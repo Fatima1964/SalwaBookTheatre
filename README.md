@@ -2,6 +2,10 @@
 
 A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
 
+## Story animations
+
+The cover and five illustrated pages play short, silent scenes in both reading views. Each scene has pause and replay controls. The recording studio and downloadable book use the original still illustrations. The cover’s fireflies follow the cubic Bézier easing curve from [Anidoodle by Alex Greenshpun](https://github.com/alexgreensh/anidoodle/blob/4ae27d2c281fcfd01bce87ab13dc5ad4df81a795/skills/anidoodle/engine/src/canvas-core/motionKit.ts).
+
 ## Prerequisites
 
 - Node.js `>=22.13.0`

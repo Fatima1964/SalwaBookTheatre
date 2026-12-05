@@ -7,6 +7,8 @@ const paths = {
   layers: <><rect x="7" y="3" width="13" height="15" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h11"/></>,
   check: <path d="m4 12 5 5L20 6"/>,
   play: <path d="m8 4 12 8-12 8z"/>,
+  pause: <path d="M8 5v14M16 5v14" strokeWidth="3"/>,
+  replay: <><path d="M3 4v5h5"/><path d="M3.5 9a8.5 8.5 0 1 1-.1 6"/></>,
   stop: <rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/>,
   download: <><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></>,
   expand: <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>,
