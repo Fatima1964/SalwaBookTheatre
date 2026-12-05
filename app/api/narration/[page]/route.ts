@@ -1,11 +1,11 @@
+import { isStoryPage } from "../../../book";
 import { actor, bucket, json, ownerKey, prefix } from "../storage";
 export const dynamic = "force-dynamic";
 type RouteContext = {params: Promise<{page: string}>};
-const valid = (id: string) => /^[2-5]$/.test(id);
 const maxBytes = 15 * 1024 * 1024;
 export async function GET(request: Request, ctx: RouteContext) {
   const {page} = await ctx.params;
-  if (!valid(page)) return json({error:"Unknown page."},404);
+  if (!isStoryPage(page)) return json({error:"Unknown page."},404);
   const store = bucket();
   if (!store) return json({error:"Storage unavailable."},503);
   const item = await store.get(prefix + page, {range: request.headers});
@@ -23,7 +23,7 @@ export async function GET(request: Request, ctx: RouteContext) {
 }
 export async function PUT(request: Request, ctx: RouteContext) {
   const {page} = await ctx.params;
-  if (!valid(page)) return json({error:"Unknown page."},404);
+  if (!isStoryPage(page)) return json({error:"Unknown page."},404);
   const user = actor(request);
   if (!user) return json({error:"Sign in to the website to save your narration."},401);
   const mime = (request.headers.get("content-type") || "").split(";")[0].toLowerCase();

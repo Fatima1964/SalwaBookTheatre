@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "The Dangerous Forest | Storybook Reciter",
-  description: "Read The Dangerous Forest, explore its four illustrated pages, and record the author's narration.",
+  description: "Read The Dangerous Forest, explore its illustrated pages, and record the author's narration.",
   icons: { icon: "/favicon.svg" }
 };
 

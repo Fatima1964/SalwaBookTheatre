@@ -1,6 +1,6 @@
 "use client";
 import {useState,useRef,useEffect,useCallback} from "react";
-import {pages} from "./book";
+import {isStoryPage, pages} from "./book";
 import {Icon} from "./icons";
 import {Recorder} from "./recorder";
 
@@ -8,8 +8,8 @@ type Tracks = Record<number,string>;
 type Mode = "cover"|"read"|"studio"|"listen";
 type View = {mode:Mode,page:number};
 function fromHash():View {
-  const match=location.hash.match(/^#(read|studio|listen)\/([2-5])$/);
-  return match?{mode:match[1] as Mode,page:Number(match[2])}:{mode:"cover",page:2};
+  const match=location.hash.match(/^#(read|studio|listen)\/([0-9]+)$/);
+  return match && isStoryPage(match[2]) ? {mode:match[1] as Mode,page:Number(match[2])}:{mode:"cover",page:2};
 }
 function Brand(){return <><span className="mark"><Icon name="book" size={23}/></span><span className="brand-text">Storybook <i>Reciter</i></span></>;}
 export default function Home(){
@@ -51,7 +51,10 @@ export default function Home(){
     return ()=>{window.removeEventListener("hashchange",apply);window.removeEventListener("beforeunload",unload);};
   },[refresh]);
   const {mode,page}=view;
-  const scene=pages[page-2];
+  const pageIndex = pages.findIndex(scene => scene.number === page);
+  const scene = pages[pageIndex];
+  const previousPage = pages[pageIndex - 1];
+  const nextPage = pages[pageIndex + 1];
   const firstMissing=pages.find(p=>!tracks[p.number])?.number||2;
   const allRecorded=pages.every(p=>tracks[p.number]);
   const studio=mode==="studio";
@@ -84,7 +87,7 @@ export default function Home(){
       </section>
       <section id="pages" className="contents" aria-labelledby="contents-title">
         <div className="contents-header"><div><p className="section-kicker"><span></span>Contents</p><h2 id="contents-title">Inside the book</h2></div>
-        <span className="count"><Icon name="layers" size={17}/>4 story pages</span></div>
+        <span className="count"><Icon name="layers" size={17}/>{pages.length} story pages</span></div>
         <div className="card-grid">{pages.map(s=><a className="scene-card" href={"#read/"+s.number} key={s.number}>
           <div className="card-art"><img src={"/art/"+s.art+".webp"} alt={s.alt}/></div>
           <div className="card-copy"><span>Page {s.number}</span><h3>{s.title}</h3></div>
@@ -101,18 +104,18 @@ export default function Home(){
           <h1 id="scene-title" ref={titleRef} tabIndex={-1}>{scene.title}</h1>
           <div className={"prose"+(large?" large":"")}>{scene.paragraphs.map(p=><p key={p}>{p}</p>)}</div>
           {!studio && <div className="reader-audio">{tracks[page]?<><div className="audio-label"><Icon name="headphones" size={18}/>Author’s narration</div>
-            <audio key={page+"-"+tracks[page]} aria-label={"Listen to page "+page} controls preload="metadata" autoPlay={mode==="listen"} src={"/api/narration/"+page+"?v="+tracks[page]} onEnded={()=>{if(mode==="listen"&&page<5&&tracks[page+1])location.hash="listen/"+(page+1);}}/></>:editable!==false&&<a className="record-page" href={"#studio/"+page}><Icon name="mic" size={17}/>Record this page</a>}</div>}
+            <audio key={page+"-"+tracks[page]} aria-label={"Listen to page "+page} controls preload="metadata" autoPlay={mode==="listen"} src={"/api/narration/"+page+"?v="+tracks[page]} onEnded={()=>{if(mode==="listen" && nextPage && tracks[nextPage.number]) location.hash="listen/"+nextPage.number;}}/></>:editable!==false&&<a className="record-page" href={"#studio/"+page}><Icon name="mic" size={17}/>Record this page</a>}</div>}
           {studio && (editable===false?<p className="feedback">Sign in with the author’s account to record this book.</p>:<Recorder key={page} page={page} revision={tracks[page]} saved={rev=>setTracks(prev=>({...prev,[page]:rev}))} lock={setLock} refresh={refresh}/>)}
           {loadError&&<div className="feedback">Saved narration could not be loaded. <button className="text-button" onClick={refresh}>Try again</button></div>}
           {alert&&<p className="feedback" role="status">{alert}</p>}
         </article>
       </section>
       <div className="turns">
-        <a href={page===2?"#cover":pageUrl(page-1)} className="button outline"><Icon name="back" size={17}/>{page===2?"Cover":"Previous page"}</a>
+        <a href={previousPage ? pageUrl(previousPage.number) : "#cover"} className="button outline"><Icon name="back" size={17}/>{previousPage ? "Previous page" : "Cover"}</a>
         <div className="page-dots" aria-label="Choose a story page">{pages.map(p=><a key={p.number} href={pageUrl(p.number)} aria-current={p.number===page?"page":undefined} aria-label={"Page "+p.number}><span/></a>)}</div>
-        <a href={page===5?"#pages":pageUrl(page+1)} className="button green">{page===5?"Book contents":"Next page"}<Icon name={page===5?"pages":"next"} size={17}/></a>
+        <a href={nextPage ? pageUrl(nextPage.number) : "#pages"} className="button green">{nextPage ? "Next page" : "Book contents"}<Icon name={nextPage ? "next" : "pages"} size={17}/></a>
       </div>
-      {studio&&<p className="progress-note">{Object.keys(tracks).length} of 4 pages recorded</p>}
+      {studio&&<p className="progress-note">{pages.filter(p => tracks[p.number]).length} of {pages.length} pages recorded</p>}
       <dialog ref={illustration} className="lightbox" onClick={e=>{if(e.target===illustration.current)illustration.current.close();}}>
         <div><img src={"/art/"+scene.art+".webp"} alt={scene.alt}/><button aria-label="Close illustration" onClick={()=>illustration.current?.close()}><Icon name="close"/></button></div></dialog>
     </>}

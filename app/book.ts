@@ -29,5 +29,17 @@ export const pages = [
       "Suddenly, Alex saw his friends in the forest. He ran towards them and told them he was lost. His friends were happy to see him.",
       "Then they discovered that they had amazing superpowers! One could fly, another could become invisible, and the last one could run very fast. They were excited to use their powers to help others."
     ]
+  },
+  {
+    number: 6, title: "A promise to help", art: "promise",
+    alt: "The three friends walk together along a sunlit path leading out of the forest.",
+    paragraphs: [
+      "Finally, the three friends walked out of the forest together. They were happy and excited about their new superpowers.",
+      "They promised to always help each other and use their powers to do good things. It was an adventure they would never forget."
+    ]
   }
 ];
+
+export function isStoryPage(id: string) {
+  return pages.some(page => String(page.number) === id);
+}
