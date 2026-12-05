@@ -3,6 +3,7 @@ import {useState,useRef,useEffect,useCallback} from "react";
 import {isStoryPage, pages} from "./book";
 import {Icon} from "./icons";
 import {Recorder} from "./recorder";
+import {AuthorAccess} from "./author-access";
 
 type Tracks = Record<number,string>;
 type Mode = "cover"|"read"|"studio"|"listen";
@@ -16,6 +17,7 @@ export default function Home(){
   const [view,setView]=useState<View>({mode:"cover",page:2});
   const [tracks,setTracks]=useState<Tracks>({});
   const [editable,setEditable]=useState<boolean|null>(null);
+  const [codeAccess,setCodeAccess]=useState(false);
   const [loadError,setLoadError]=useState(false);
   const [large,setLarge]=useState(false);
   const [locked,setLocked]=useState(false);
@@ -27,7 +29,7 @@ export default function Home(){
   const setLock=useCallback((value:boolean)=>{lockedRef.current=value;setLocked(value);if(!value)setAlert("");},[]);
   const refresh=useCallback(async ()=>{
     try{const response=await fetch("/api/narration",{cache:"no-store"}); if(!response.ok)throw Error();
-      const info=await response.json() as {tracks:Tracks,editable:boolean};setTracks(info.tracks);setEditable(info.editable);setLoadError(false);
+      const info=await response.json() as {tracks:Tracks,editable:boolean,authorAccess?:string};setCodeAccess(info.authorAccess==="code");setTracks(info.tracks);setEditable(info.editable);setLoadError(false);
     }catch{setLoadError(true);}
   },[]);
   useEffect(()=>{
@@ -105,7 +107,7 @@ export default function Home(){
           <div className={"prose"+(large?" large":"")}>{scene.paragraphs.map(p=><p key={p}>{p}</p>)}</div>
           {!studio && <div className="reader-audio">{tracks[page]?<><div className="audio-label"><Icon name="headphones" size={18}/>Author’s narration</div>
             <audio key={page+"-"+tracks[page]} aria-label={"Listen to page "+page} controls preload="metadata" autoPlay={mode==="listen"} src={"/api/narration/"+page+"?v="+tracks[page]} onEnded={()=>{if(mode==="listen" && nextPage && tracks[nextPage.number]) location.hash="listen/"+nextPage.number;}}/></>:editable!==false&&<a className="record-page" href={"#studio/"+page}><Icon name="mic" size={17}/>Record this page</a>}</div>}
-          {studio && (editable===false?<p className="feedback">Sign in with the author’s account to record this book.</p>:<Recorder key={page} page={page} revision={tracks[page]} saved={rev=>setTracks(prev=>({...prev,[page]:rev}))} lock={setLock} refresh={refresh}/>)}
+          {studio && (editable===false && codeAccess ? <AuthorAccess refresh={refresh}/> : editable===false?<p className="feedback">Sign in with the author’s account to record this book.</p>:<Recorder key={page} page={page} revision={tracks[page]} saved={rev=>setTracks(prev=>({...prev,[page]:rev}))} lock={setLock} refresh={refresh}/>)}
           {loadError&&<div className="feedback">Saved narration could not be loaded. <button className="text-button" onClick={refresh}>Try again</button></div>}
           {alert&&<p className="feedback" role="status">{alert}</p>}
         </article>
