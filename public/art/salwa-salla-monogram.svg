@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>Salwa Salla monogram</title>
+  <circle cx="24" cy="24" r="23" fill="#17392c" stroke="#e6c78b" stroke-width="1.4"/>
+  <circle cx="24" cy="24" r="19.8" fill="none" stroke="#e6c78b" stroke-opacity=".55" stroke-width=".65"/>
+  <g fill="#f8dca3" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="25" text-anchor="middle">
+    <text x="19" y="29">S</text>
+    <text x="28" y="34">S</text>
+  </g>
+</svg>
